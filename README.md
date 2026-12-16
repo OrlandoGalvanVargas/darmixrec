@@ -77,6 +77,8 @@ Cuando sale una versión nueva, la app muestra qué cambió y la instala sin pas
 2. Ábrelo en el teléfono y, si Android lo solicita, autoriza la instalación desde el navegador o el gestor de archivos.
 3. Las siguientes versiones llegan desde la propia app.
 
+DarmixRec está registrada en el programa de verificación de desarrolladores de Android y todas sus versiones se firman con el mismo certificado. Antes de instalar una actualización, la app comprueba esa firma, así que un archivo alterado nunca reemplaza a la versión instalada. Al venir de fuera de Google Play, Play Protect puede mostrar un aviso de app no analizada; basta con continuar.
+
 <details>
 <summary><b>Permisos y para qué se usa cada uno</b></summary>
 
