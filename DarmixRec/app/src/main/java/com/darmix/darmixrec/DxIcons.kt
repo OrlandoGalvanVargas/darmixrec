@@ -174,54 +174,90 @@ internal object DxGlyphs {
         path("M9 15.8v4.4l3.6-2.2z", fill = Color.White)
     }
 
-    fun audio(accent: Color) = dxIcon("audio") {
-        rect(3.5f, 3.5f, 11f, 21f, 3f, stroke = DxColors.Ink)
-        rect(6.6f, 15f, 4.8f, 2.2f, 1.1f, fill = DxColors.Ink)
-        path("M7.4 9.4v2.6M9 8v5.4M10.6 9.4v2.6", stroke = accent, width = 1.6f)
-        rect(18f, 7f, 5f, 8.6f, 2.5f, fill = accent)
-        path("M16.2 13.4a4.3 4.3 0 0 0 8.6 0M20.5 17.8v3", stroke = DxColors.Ink, width = 1.6f)
+    fun audio(source: AudioSource, accent: Color, soft: Color) = when (source) {
+        AudioSource.MIC -> dxIcon("audio_mic", 32f) {
+            rect(11.4f, 3.5f, 9.2f, 15f, 4.6f, fill = accent)
+            path("M7 15.5a9 9 0 0 0 18 0M16 24.5v4M11.5 28.5h9", stroke = DxColors.Ink, width = 2.2f)
+        }
+        AudioSource.NONE -> dxIcon("audio_none", 32f) {
+            path("M5.5 12h3.8l5.2-4.6v17.2l-5.2-4.6H5.5A1.8 1.8 0 0 1 3.7 18.2v-4.4A1.8 1.8 0 0 1 5.5 12z", fill = DxColors.Field, stroke = DxColors.Ink, width = 2.2f)
+            path("M20 12.5l7 7M27 12.5l-7 7", stroke = DxColors.Muted, width = 2.2f)
+        }
+        AudioSource.BOTH -> dxIcon("audio_both", 32f) {
+            path("M4.6 12.4h2.8l4.2-3.7v14.6l-4.2-3.7H4.6A1.5 1.5 0 0 1 3.1 18.1v-4.2A1.5 1.5 0 0 1 4.6 12.4z", fill = soft, stroke = DxColors.Ink, width = 2f)
+            path("M14.6 13.2a4.2 4.2 0 0 1 0 5.6", stroke = accent, width = 2f)
+            rect(20.2f, 4.5f, 6.6f, 11.6f, 3.3f, fill = accent)
+            path("M17.4 12.8a6.1 6.1 0 0 0 12.2 0M23.5 18.9v4.6M20.4 27.5h6.2M23.5 23.5v4", stroke = DxColors.Ink, width = 2f)
+        }
+        AudioSource.INTERNAL -> dxIcon("audio_internal", 32f) {
+            path("M5.5 12h3.8l5.2-4.6v17.2l-5.2-4.6H5.5A1.8 1.8 0 0 1 3.7 18.2v-4.4A1.8 1.8 0 0 1 5.5 12z", fill = soft, stroke = DxColors.Ink, width = 2.2f)
+            path("M19.4 12.4a5.2 5.2 0 0 1 0 7.2M23.2 9a10 10 0 0 1 0 14", stroke = accent, width = 2.2f)
+        }
     }
 
     fun recording(accent: Color, soft: Color) = dxIcon("recording") {
-        rect(7.5f, 2.5f, 13f, 23f, 3.4f, stroke = DxColors.Ink)
-        circle(14f, 14f, 4.6f, stroke = soft, width = 2.4f)
-        path("M14 9.4a4.6 4.6 0 0 1 4.6 4.6", stroke = accent, width = 2.4f)
-        circle(14f, 14f, 1.5f, fill = DxColors.Red)
+        rect(6f, 2f, 16f, 24f, 4f, fill = Color.White, stroke = DxColors.Ink, width = 2f)
+        path("M11 5.2h6", stroke = DxColors.Ink, width = 1.8f)
+        circle(14f, 15f, 5.6f, stroke = soft, width = 2.6f)
+        path("M14 9.4A5.6 5.6 0 1 1 8.4 15", stroke = accent, width = 2.6f)
+        circle(14f, 15f, 2.4f, fill = DxColors.Red)
     }
 
     fun batch(accent: Color, soft: Color) = dxIcon("batch") {
-        rect(2.5f, 8.5f, 9f, 12f, 2.4f, fill = soft)
-        rect(9.5f, 6.5f, 9f, 15f, 2.4f, fill = Color.White, stroke = DxColors.Ink, width = 1.7f)
-        rect(16.5f, 8.5f, 9f, 12f, 2.4f, fill = accent)
-        rect(5f, 23.4f, 18f, 2.2f, 1.1f, fill = DxColors.Ink)
+        rect(10f, 2.5f, 15f, 15f, 3.4f, fill = soft)
+        rect(6.8f, 5.8f, 15f, 15f, 3.4f, fill = accent)
+        rect(3f, 9.5f, 15.5f, 15.5f, 3.4f, fill = Color.White, stroke = DxColors.Ink, width = 2f)
+        circle(8.2f, 14.6f, 1.6f, fill = accent)
+        path("M5.6 22.2l3.8-3.6 2.4 2.2 2.4-2.6 2.6 3", stroke = DxColors.Ink, width = 1.8f)
     }
 
-    fun fullScreen(accent: Color, soft: Color) = dxIcon("full_screen") {
-        rect(7.5f, 2.5f, 13f, 23f, 3.4f, fill = soft, stroke = DxColors.Ink)
-        circle(17f, 9f, 2.6f, fill = accent)
+    fun fullScreen(accent: Color, soft: Color) = dxIcon("full_screen_v2", 32f) {
+        path("M3.5 9.5V6.5a3 3 0 0 1 3-3h3M22.5 3.5h3a3 3 0 0 1 3 3v3M28.5 22.5v3a3 3 0 0 1-3 3h-3M9.5 28.5h-3a3 3 0 0 1-3-3v-3", stroke = accent, width = 2.2f)
+        rect(10f, 6.5f, 12f, 19f, 3f, fill = soft, stroke = DxColors.Ink, width = 2.2f)
+        rect(14.2f, 11.5f, 5.6f, 4.6f, 1.2f, fill = accent)
     }
 
-    fun singleApp(accent: Color) = dxIcon("single_app") {
-        rect(7.5f, 2.5f, 13f, 23f, 3.4f, stroke = DxColors.Ink)
-        rect(10.2f, 8f, 7.6f, 11f, 1.8f, fill = accent)
+    fun singleApp(accent: Color) = dxIcon("single_app_v2", 32f) {
+        rect(7f, 2.5f, 18f, 27f, 4f, stroke = DxColors.Ink, width = 2.2f)
+        rect(10.6f, 7.2f, 4.4f, 4.4f, 1.3f, stroke = DxColors.Ink, width = 1.6f)
+        rect(17f, 7.2f, 4.4f, 4.4f, 1.3f, stroke = DxColors.Ink, width = 1.6f)
+        rect(10.6f, 13.6f, 4.4f, 4.4f, 1.3f, stroke = DxColors.Ink, width = 1.6f)
+        rect(16.4f, 13f, 5.6f, 5.6f, 1.6f, fill = accent)
+        path("M13.6 24.5h4.8", stroke = DxColors.Ink, width = 2.2f)
     }
 
-    fun notifications(accent: Color, soft: Color) = dxIcon("notifications") {
-        rect(7.5f, 2.5f, 13f, 23f, 3.4f, stroke = DxColors.Ink)
-        rect(9.8f, 6f, 8.4f, 4.6f, 1.6f, fill = accent)
-        path("M10.6 14.4h6.8M10.6 17.6h4.6", stroke = soft)
+    fun quickTile(accent: Color) = dxIcon("quick_tile_v2", 32f) {
+        rect(3f, 4f, 26f, 24f, 6f, stroke = DxColors.Ink, width = 2.2f)
+        rect(7f, 8.2f, 8f, 6f, 3f, stroke = DxColors.Ink, width = 1.6f)
+        rect(17f, 8.2f, 8f, 6f, 3f, stroke = DxColors.Ink, width = 1.6f)
+        rect(7f, 17.8f, 8f, 6f, 3f, stroke = DxColors.Ink, width = 1.6f)
+        rect(16.4f, 17.2f, 9.2f, 7.2f, 3.6f, fill = accent)
+        circle(21f, 20.8f, 1.7f, fill = Color.White)
     }
 
-    fun overlay(accent: Color) = dxIcon("overlay") {
-        rect(5.5f, 2.5f, 13f, 23f, 3.4f, stroke = DxColors.Ink)
-        path("M8.6 8.6h6.8M8.6 11.8h4.4", stroke = DxColors.Ink, width = 1.5f)
-        circle(19.6f, 17.6f, 5.4f, fill = accent, stroke = Color.White)
-        circle(19.6f, 17.6f, 1.7f, fill = Color.White)
+    fun notifications(accent: Color) = dxIcon("notifications_v2", 32f) {
+        path("M9 21.5V14a7 7 0 0 1 14 0v7.5l2 2.5H7z", stroke = DxColors.Ink, width = 2.2f)
+        path("M13.4 27.2a2.8 2.8 0 0 0 5.2 0", stroke = DxColors.Ink, width = 2.2f)
+        circle(23.6f, 8.4f, 4.2f, fill = accent, stroke = Color.White, width = 2f)
     }
 
-    fun microphone(accent: Color) = dxIcon("microphone") {
-        rect(10.2f, 3.5f, 7.6f, 13f, 3.8f, fill = accent)
-        path("M6.8 13.4a7.2 7.2 0 0 0 14.4 0M14 20.6v3.6M10.4 24.4h7.2", stroke = DxColors.Ink)
+    fun overlay(accent: Color) = dxIcon("overlay_v2", 32f) {
+        rect(4.5f, 3f, 14f, 26f, 3.6f, stroke = DxColors.Ink, width = 2.2f)
+        path("M8.5 9h6M8.5 13h4", stroke = DxColors.Ink, width = 2.2f)
+        circle(21.5f, 19.5f, 7.2f, fill = accent, stroke = Color.White, width = 2.2f)
+        path("M19.6 17v5M23.4 17v5", stroke = Color.White, width = 2.2f)
+    }
+
+    fun popups(accent: Color) = dxIcon("popups", 32f) {
+        rect(3f, 8f, 20f, 20f, 3.6f, stroke = DxColors.Ink, width = 2.2f)
+        rect(10f, 3.5f, 19f, 14f, 3.2f, fill = Color.White, stroke = accent, width = 2.2f)
+        path("M10 6.7a3.2 3.2 0 0 1 3.2-3.2h12.6A3.2 3.2 0 0 1 29 6.7V8H10z", fill = accent)
+        path("M14 12.5h8", stroke = DxColors.Ink, width = 2f)
+    }
+
+    fun microphone(accent: Color) = dxIcon("microphone_v2", 32f) {
+        rect(11.4f, 3.5f, 9.2f, 15f, 4.6f, fill = accent)
+        path("M7 15.5a9 9 0 0 0 18 0M16 24.5v4M11.5 28.5h9", stroke = DxColors.Ink, width = 2.2f)
     }
 }
 
@@ -329,6 +365,8 @@ internal object DxUiIcons {
 
     fun plus(c: Color) = ui("plus") { path("M12 5v14M5 12h14", stroke = c, width = 2.4f) }
 
+    fun minus(c: Color) = ui("minus") { path("M5 12h14", stroke = c, width = 2.4f) }
+
     fun alert(c: Color) = ui("alert") {
         circle(12f, 12f, 9f, stroke = c, width = 2f)
         path("M12 7.5v5.5", stroke = c, width = 2.2f)
@@ -342,4 +380,113 @@ internal fun frameDropIcon(): ImageVector = dxIcon("frame_drop", 40f) {
     path("M10 25A10 10 0 0 1 24.54 16.09", stroke = Color(0xFFE9A21C), width = 3.4f)
     path("M20 25L23.6 19.4", stroke = DxColors.Ink, width = 2.4f)
     circle(20f, 25f, 2.4f, fill = DxColors.Ink)
+}
+
+internal fun useCaseIcon(key: String, accent: Color, soft: Color): ImageVector? {
+    val ink = DxColors.Ink
+    return when (key) {
+        "eq" -> dxIcon("use_eq", 32f) {
+            path("M5 11h22M5 21h22", stroke = ink, width = 2.2f)
+            circle(12f, 11f, 3.2f, fill = Color.White, stroke = ink, width = 2.2f)
+            circle(20f, 21f, 3.2f, fill = accent, stroke = accent, width = 2.2f)
+        }
+        "steps" -> dxIcon("use_steps", 32f) {
+            path("M4 27h7v-7h7v-7h7V6", stroke = ink, width = 2.2f)
+            path("M21.5 9.5L25 6l3.5 3.5", stroke = accent, width = 2.2f)
+            circle(7.5f, 23.5f, 2.4f, fill = accent)
+        }
+        "loop" -> dxIcon("use_loop", 32f) {
+            path("M23.5 11.5A9 9 0 1 0 25 17", stroke = ink, width = 2.2f)
+            path("M24.5 5.5v6.5H18", stroke = ink, width = 2.2f)
+            circle(16f, 16f, 3.6f, fill = accent)
+        }
+        "bug" -> dxIcon("use_bug", 32f) {
+            path("M6 7.5h20a2.5 2.5 0 0 1 2.5 2.5v11a2.5 2.5 0 0 1-2.5 2.5H14l-6 4.5v-4.5H6A2.5 2.5 0 0 1 3.5 21V10A2.5 2.5 0 0 1 6 7.5z", stroke = ink, width = 2.2f)
+            path("M16 11.5v5.5", stroke = DxColors.Red, width = 2.6f)
+            circle(16f, 20.3f, 1.5f, fill = DxColors.Red)
+        }
+        "scrollpage" -> dxIcon("use_scroll", 32f) {
+            rect(7f, 3.5f, 14f, 25f, 3.5f, stroke = ink, width = 2.2f)
+            path("M10.5 9h7M10.5 13.5h7M10.5 18h4.5", stroke = ink, width = 2.2f)
+            path("M26 10v13M23.2 20.2l2.8 2.8 2.8-2.8", stroke = accent, width = 2.2f)
+        }
+        "landscape" -> dxIcon("use_landscape", 32f) {
+            rect(3f, 9f, 26f, 15f, 4f, stroke = ink, width = 2.2f)
+            path("M9.5 13.5v6M6.5 16.5h6", stroke = accent, width = 2.2f)
+            path("M19 13.5l5 3-5 3z", fill = accent, stroke = accent, width = 2.2f)
+        }
+        "send" -> dxIcon("use_send", 32f) {
+            path("M4.5 15.2L27 5.5l-6.2 21.5-5.3-8.5z", fill = soft, stroke = ink, width = 2.2f)
+            path("M15.5 18.5L27 5.5", stroke = accent, width = 2.2f)
+        }
+        "web" -> dxIcon("use_web", 32f) {
+            rect(3.5f, 6f, 25f, 20f, 3.5f, stroke = ink, width = 2.2f)
+            path("M3.5 11.5h25", stroke = ink, width = 2.2f)
+            rect(8f, 15f, 9f, 7f, 1.6f, fill = accent)
+            path("M20 16h4.5M20 20h3", stroke = ink, width = 2.2f)
+        }
+        "pred" -> dxIcon("use_pred", 32f) {
+            rect(3f, 8.5f, 19f, 15f, 4f, fill = soft, stroke = ink, width = 2.2f)
+            path("M22 13.6l6.6-3.9v12.6L22 18.4z", fill = accent, stroke = accent, width = 2f)
+            circle(12.5f, 16f, 3f, fill = accent)
+        }
+        "youtube" -> dxIcon("use_youtube", 32f) {
+            path("M9.5 9h13a6.5 6.5 0 0 1 6.5 6.5v3.3a4.7 4.7 0 0 1-8.4 2.9L19.3 20h-6.6l-1.3 1.7A4.7 4.7 0 0 1 3 18.8v-3.3A6.5 6.5 0 0 1 9.5 9z", stroke = ink, width = 2.2f)
+            path("M10 12.4v5.2M7.4 15h5.2", stroke = ink, width = 2.2f)
+            path("M19.6 12.3l4.6 2.7-4.6 2.7z", fill = accent, stroke = accent, width = 1.6f)
+        }
+        "commentary" -> dxIcon("use_commentary", 32f) {
+            path("M7.67 4.74h11.18a5.59 5.59 0 0 1 5.59 5.59v2.84a4.04 4.04 0 0 1-7.22 2.49L16.1 14.2h-5.68l-1.12 1.46A4.04 4.04 0 0 1 2.08 13.17v-2.84A5.59 5.59 0 0 1 7.67 4.74z", stroke = ink, width = 2f)
+            path("M8.1 7.66v4.47M5.86 9.9h4.47", stroke = ink, width = 2f)
+            circle(23.5f, 22.5f, 7.2f, fill = accent, stroke = Color.White, width = 2f)
+            rect(21.6f, 16.8f, 3.8f, 6.6f, 1.9f, fill = Color.White)
+            path("M19.8 21.6a3.7 3.7 0 0 0 7.4 0M23.5 25.3v1.2", stroke = Color.White, width = 1.7f)
+        }
+        "tutorial" -> dxIcon("use_tutorial", 32f) {
+            rect(5f, 3f, 14f, 26f, 3.6f, stroke = ink, width = 2.2f)
+            circle(12f, 14f, 5.4f, fill = soft)
+            circle(12f, 14f, 2.6f, fill = accent)
+            path("M9.6 24h4.8", stroke = ink, width = 2.2f)
+            path("M23 12.2a5 5 0 0 1 0 7.6M26.4 9a9.6 9.6 0 0 1 0 14", stroke = accent, width = 2.2f)
+        }
+        "social" -> dxIcon("use_social", 32f) {
+            rect(8f, 3f, 16f, 26f, 4f, fill = soft, stroke = ink, width = 2.2f)
+            path("M13.6 11.6l6 3.9-6 3.9z", fill = accent, stroke = accent, width = 1.8f)
+            path("M11.8 24.4h8.4", stroke = Color.White, width = 2.4f)
+            path("M11.8 24.4h4.6", stroke = accent, width = 2.4f)
+        }
+        "chat" -> dxIcon("use_chat", 32f) {
+            path("M16 4a12 12 0 1 1-6.1 22.3L4.2 28l1.7-5.6A12 12 0 0 1 16 4z", fill = soft.copy(alpha = 0.45f), stroke = ink, width = 2.2f)
+            path("M13.2 11.3l7.2 4.7-7.2 4.7z", fill = accent, stroke = accent, width = 1.8f)
+        }
+        "error" -> dxIcon("use_error", 32f) {
+            rect(3f, 5f, 22f, 17f, 4f, stroke = ink, width = 2.2f)
+            path("M7.5 10.5h9M7.5 15h5.5", stroke = ink, width = 2.2f)
+            circle(24.5f, 23f, 6.5f, fill = DxColors.Red, stroke = Color.White, width = 1.8f)
+            path("M24.5 19.8v3.6", stroke = Color.White, width = 2.3f)
+            circle(24.5f, 26.3f, 1.3f, fill = Color.White)
+        }
+        "long" -> dxIcon("use_long", 32f) {
+            path("M8 3.5h16M8 28.5h16", stroke = ink, width = 2.2f)
+            path("M10 3.5v3.8c0 3.6 6 5.8 6 8.7s-6 5.1-6 8.7v3.8M22 3.5v3.8c0 3.6-6 5.8-6 8.7s6 5.1 6 8.7v3.8", stroke = ink, width = 2.2f)
+            path("M11.6 26.6c0-2.6 4.4-4.4 4.4-6.4 0 2 4.4 3.8 4.4 6.4z", fill = accent)
+            path("M12.6 9h6.8c-1.2 1.7-3.4 2.9-3.4 4.1 0-1.2-2.2-2.4-3.4-4.1z", fill = soft)
+        }
+        "max" -> dxIcon("use_max", 32f) {
+            path("M4 11V7.5A3.5 3.5 0 0 1 7.5 4H11M21 4h3.5A3.5 3.5 0 0 1 28 7.5V11M28 21v3.5a3.5 3.5 0 0 1-3.5 3.5H21M11 28H7.5A3.5 3.5 0 0 1 4 24.5V21", stroke = ink, width = 2.2f)
+            rect(9.5f, 9.5f, 13f, 13f, 2.6f, fill = accent)
+            path("M13 18.5l3-3.5 2 2 1.8-2", stroke = Color.White, width = 1.8f)
+        }
+        else -> null
+    }
+}
+
+internal fun stopwatchIcon(accent: Color): ImageVector = dxIcon("stopwatch", 48f) {
+    rect(21.3f, 7f, 5.4f, 5f, 1.2f, fill = DxColors.Ink)
+    rect(16.5f, 2.4f, 15f, 6f, 3f, fill = DxColors.Red)
+    circle(24f, 27f, 15.5f, fill = Color.White, stroke = DxColors.Ink, width = 2.8f)
+    path("M24 27L24 14.8A12.2 12.2 0 0 1 33.35 34.84Z", fill = accent)
+    path("M37.2 27h-2M24 40.2v-2M10.8 27h2", stroke = DxColors.Ink, width = 1.8f)
+    path("M24 27L31.28 33.11", stroke = DxColors.Ink, width = 2.6f)
+    circle(24f, 27f, 2.6f, fill = DxColors.Ink)
 }

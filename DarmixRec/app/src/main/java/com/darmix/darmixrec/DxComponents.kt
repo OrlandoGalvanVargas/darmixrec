@@ -11,6 +11,10 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -43,7 +47,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -70,6 +77,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.darmix.darmixrec.ui.theme.DxColors
+import kotlinx.coroutines.delay
 import com.darmix.darmixrec.ui.theme.DxType
 
 @Immutable
@@ -302,10 +310,21 @@ fun DxIconTile(icon: ImageVector, modifier: Modifier = Modifier, size: Dp = 46.d
 }
 
 @Composable
-fun DxField(label: String, modifier: Modifier = Modifier, hint: String? = null, description: String? = null, content: @Composable () -> Unit) {
+fun DxField(label: String, modifier: Modifier = Modifier, hint: String? = null, description: String? = null, tag: String? = null, content: @Composable () -> Unit) {
     Column(modifier.fillMaxWidth()) {
-        Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), verticalAlignment = Alignment.Bottom) {
+        Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(label, style = DxType.label.copy(fontSize = 13.5.sp), color = DxColors.Ink, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+            if (tag != null) {
+                val accent = LocalDxAccent.current
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    tag,
+                    style = DxType.sub.copy(fontSize = 12.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold),
+                    color = accent.deep,
+                    maxLines = 1,
+                    modifier = Modifier.clip(RoundedCornerShape(8.dp)).background(accent.tint).padding(horizontal = 8.dp, vertical = 3.dp),
+                )
+            }
             if (hint != null) {
                 Spacer(Modifier.width(10.dp))
                 Text(
@@ -326,6 +345,7 @@ fun DxField(label: String, modifier: Modifier = Modifier, hint: String? = null, 
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun DxGroup(
     icon: ImageVector,
@@ -334,11 +354,31 @@ fun DxGroup(
     expanded: Boolean,
     onToggle: () -> Unit,
     modifier: Modifier = Modifier,
+    scrollState: ScrollState? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val rotation by animateFloatAsState(if (expanded) 180f else 0f, label = "chevron")
     val chevron = remember { DxUiIcons.chevronDown(DxColors.InkSoft) }
-    DxCard(modifier.fillMaxWidth()) {
+    val requester = remember { BringIntoViewRequester() }
+    var shown by remember { mutableStateOf(expanded) }
+    var restoreTo by remember { mutableStateOf<Int?>(null) }
+    LaunchedEffect(expanded) {
+        if (scrollState == null || expanded == shown) return@LaunchedEffect
+        shown = expanded
+        if (expanded) {
+            restoreTo = scrollState.value
+            delay(380)
+            requester.bringIntoView()
+        } else {
+            val target = restoreTo
+            restoreTo = null
+            if (target != null) {
+                delay(240)
+                scrollState.animateScrollTo(target.coerceAtMost(scrollState.maxValue))
+            }
+        }
+    }
+    DxCard(modifier.fillMaxWidth().bringIntoViewRequester(requester)) {
         Column(Modifier.fillMaxWidth()) {
             Row(
                 Modifier
@@ -347,7 +387,7 @@ fun DxGroup(
                     .padding(horizontal = 14.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                DxIconTile(icon)
+                DxIconTile(icon, size = 54.dp, iconSize = 38.dp)
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
                     Text(title, style = DxType.title, color = DxColors.Ink, maxLines = 1, overflow = TextOverflow.Ellipsis)

@@ -54,7 +54,7 @@ fun PermissionsCard(onboarding: Boolean, modifier: Modifier = Modifier) {
         Column {
             if (DxPermissions.notificationsApply) {
                 PermissionRow(
-                    icon = remember { DxGlyphs.notifications(accent.main, accent.soft) },
+                    icon = remember { DxGlyphs.notifications(accent.main) },
                     title = "Notificaciones",
                     subtitle = if (onboarding) "Pausar y detener desde la barra de notificaciones" else "Controles de pausa y detener",
                     tag = if (onboarding) "Recomendado" else null,
@@ -76,7 +76,7 @@ fun PermissionsCard(onboarding: Boolean, modifier: Modifier = Modifier) {
             if (DxPermissions.isXiaomiFamily) {
                 PermissionDivider()
                 PermissionRow(
-                    icon = remember { DxGlyphs.overlay(accent.main) },
+                    icon = remember { DxGlyphs.popups(accent.main) },
                     title = "Ventanas emergentes",
                     subtitle = "Xiaomi lo pide aparte para la burbuja",
                     tag = if (onboarding) "Recomendado" else null,

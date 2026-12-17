@@ -187,7 +187,7 @@ fun DurationSheet(
     ) {
         Column(Modifier.fillMaxWidth().padding(start = 22.dp, end = 22.dp, bottom = 22.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                DxIconTile(remember(accent.main, accent.soft) { DxGlyphs.recording(accent.main, accent.soft) }, size = 52.dp, iconSize = 34.dp)
+                DxIconTile(remember(accent.main) { stopwatchIcon(accent.main) }, size = 56.dp, iconSize = 42.dp)
                 Spacer(Modifier.width(14.dp))
                 Column(Modifier.weight(1f)) {
                     Text("Duración personalizada", style = DxType.heading.copy(fontSize = 20.sp), color = DxColors.Ink)

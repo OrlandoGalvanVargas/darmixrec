@@ -100,6 +100,16 @@ import java.util.Locale
 private const val MAX_SECONDS = 30
 private const val MAX_VIDEO_SECONDS = 4 * 60 * 60
 private val DURATION_OPTIONS = listOf(5, 10, 15, 20, 30)
+private val GIF_LADDER = listOf(1, 3, 5, 8, 10, 15, 20, 30)
+private val VIDEO_LADDER = listOf(60, 180, 300, 600, 1800, 3600, 7200, 14400)
+
+private fun videoDurationParts(total: Int): Pair<String, String> = when {
+    total <= 0 -> "Sin" to "límite"
+    total % 3600 == 0 -> "${total / 3600}" to "h"
+    total % 60 == 0 && total < 3600 -> "${total / 60}" to "min"
+    total < 60 -> "$total" to "s"
+    else -> clockText(total * 1000L) to ""
+}
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -201,7 +211,6 @@ fun RecorderScreen(modifier: Modifier = Modifier) {
         mutableStateOf(prefs.getString("orientation", initial.orientation.name) ?: initial.orientation.name)
     }
     val orientation = GifOrientation.entries.firstOrNull { it.name == orientationName } ?: GifOrientation.AUTO
-    var showPresets by rememberSaveable { mutableStateOf(false) }
     var showBubble by rememberSaveable { mutableStateOf(prefs.getBoolean("showBubble", true)) }
     var bubbleStyleName by rememberSaveable {
         mutableStateOf(prefs.getString("bubbleStyle", BubbleStyle.ISLA.name) ?: BubbleStyle.ISLA.name)
@@ -210,7 +219,32 @@ fun RecorderScreen(modifier: Modifier = Modifier) {
     val resumes by RecorderState.activityResumes.collectAsState()
     val canDrawOverlays = remember(resumes) { Settings.canDrawOverlays(context) }
 
+    var gifProfileTitle by rememberSaveable {
+        mutableStateOf(
+            prefs.getString("gifProfile", null)?.takeIf { t -> RecordingPresets.all.any { it.title == t } } ?: initial.title,
+        )
+    }
+    val gifBase = RecordingPresets.all.firstOrNull { it.title == gifProfileTitle } ?: initial
+    val gifAdjusted = fps != gifBase.fps || width != gifBase.width || quality != gifBase.quality || orientation != gifBase.orientation
+
+    fun resetGifFormat() {
+        fps = gifBase.fps
+        width = gifBase.width
+        qualityName = gifBase.quality.name
+        orientationName = gifBase.orientation.name
+    }
+
+    fun setGifSeconds(value: Int) {
+        if (value in DURATION_OPTIONS) {
+            seconds = value
+            customText = ""
+        } else {
+            customText = value.toString()
+        }
+    }
+
     fun applyPreset(p: RecordingPreset) {
+        gifProfileTitle = p.title
         if (p.seconds in DURATION_OPTIONS) {
             seconds = p.seconds
             customText = ""
@@ -226,17 +260,12 @@ fun RecorderScreen(modifier: Modifier = Modifier) {
         orientationName = p.orientation.name
     }
 
-    val activePreset = RecordingPresets.all.firstOrNull { p ->
-        (customText.isBlank() || customSeconds != null) &&
-            p.seconds == effectiveSeconds && p.fps == fps && p.width == width && p.quality == quality &&
-            p.delay == delay && p.hideStatusBar == hideStatusBar && p.hideNavBar == hideNavBar &&
-            p.orientation == orientation
-    }
     var batchMode by rememberSaveable { mutableStateOf(prefs.getBoolean("batchMode", false)) }
     var captureModeName by rememberSaveable { mutableStateOf(prefs.getString("captureMode", CaptureMode.GIF.name) ?: CaptureMode.GIF.name) }
     val captureMode = CaptureMode.entries.firstOrNull { it.name == captureModeName } ?: CaptureMode.GIF
     val videoMode = captureMode == CaptureMode.VIDEO
     var videoMinutes by rememberSaveable { mutableIntStateOf(prefs.getInt("videoMinutes", 0)) }
+    var lastVideoSeconds by rememberSaveable { mutableIntStateOf(prefs.getInt("videoLastSeconds", 300).coerceIn(1, MAX_VIDEO_SECONDS)) }
     var videoCustomMin by rememberSaveable { mutableStateOf(prefs.getString("videoCustomMin", "") ?: "") }
     var videoCustomSec by rememberSaveable { mutableStateOf(prefs.getString("videoCustomSec", "") ?: "") }
     val videoCustomBlank = videoCustomMin.isBlank() && videoCustomSec.isBlank()
@@ -278,6 +307,11 @@ fun RecorderScreen(modifier: Modifier = Modifier) {
         mutableStateOf(prefs.getString("videoOrientation", videoInitial.orientation.name) ?: videoInitial.orientation.name)
     }
     val videoOrientation = GifOrientation.entries.firstOrNull { it.name == videoOrientationName } ?: GifOrientation.AUTO
+    var videoProfileTitle by rememberSaveable {
+        mutableStateOf(
+            prefs.getString("videoProfile", null)?.takeIf { t -> VideoPresets.all.any { it.title == t } } ?: videoInitial.title,
+        )
+    }
     val activeDelay = if (videoMode) videoDelay else delay
     val activeHideStatusBar = if (videoMode) videoHideStatusBar else hideStatusBar
     val activeHideNavBar = if (videoMode) videoHideNavBar else hideNavBar
@@ -286,6 +320,7 @@ fun RecorderScreen(modifier: Modifier = Modifier) {
     LaunchedEffect(
         captureModeName, videoMinutes, videoCustomMin, videoCustomSec, videoResolutionName, videoFps,
         videoQualityName, videoCodecName, audioSourceName, videoDelay, videoHideStatusBar, videoHideNavBar, videoOrientationName,
+        videoProfileTitle,
     ) {
         prefs.edit()
             .putString("captureMode", captureModeName)
@@ -301,12 +336,13 @@ fun RecorderScreen(modifier: Modifier = Modifier) {
             .putBoolean("videoHideStatusBar", videoHideStatusBar)
             .putBoolean("videoHideNavBar", videoHideNavBar)
             .putString("videoOrientation", videoOrientationName)
+            .putString("videoProfile", videoProfileTitle)
             .apply()
     }
 
     LaunchedEffect(
         seconds, customText, fps, width, delay, qualityName, hideStatusBar, hideNavBar,
-        allowAppChoice, orientationName, showBubble, bubbleStyleName, batchMode,
+        allowAppChoice, orientationName, showBubble, bubbleStyleName, batchMode, gifProfileTitle,
     ) {
         prefs.edit()
             .putInt("seconds", seconds)
@@ -322,6 +358,7 @@ fun RecorderScreen(modifier: Modifier = Modifier) {
             .putBoolean("showBubble", showBubble)
             .putString("bubbleStyle", bubbleStyleName)
             .putBoolean("batchMode", batchMode)
+            .putString("gifProfile", gifProfileTitle)
             .apply()
     }
     var continueBatch by remember { mutableStateOf(false) }
@@ -476,7 +513,44 @@ fun RecorderScreen(modifier: Modifier = Modifier) {
         refresh++
     }
 
+    fun supportedVideoFps(target: Int): Int =
+        if (target in videoFpsOptions) target else videoFpsOptions.filter { it <= target }.maxOrNull() ?: 30
+
+    val videoBase = VideoPresets.all.firstOrNull { it.title == videoProfileTitle } ?: videoInitial
+    val videoAdjusted = videoResolution != videoBase.resolution || videoFps != supportedVideoFps(videoBase.fps) ||
+        videoQuality != videoBase.quality || videoCodec != videoBase.codec || videoOrientation != videoBase.orientation
+
+    fun resetVideoFormat() {
+        videoResolutionName = videoBase.resolution.name
+        videoFps = supportedVideoFps(videoBase.fps)
+        videoQualityName = videoBase.quality.name
+        videoCodecName = videoBase.codec.name
+        videoOrientationName = videoBase.orientation.name
+    }
+
+    fun setVideoSeconds(total: Int) {
+        if (total > 0) {
+            lastVideoSeconds = total
+            prefs.edit().putInt("videoLastSeconds", total).apply()
+        }
+        val m = total / 60
+        val sec = total % 60
+        if (total <= 0) {
+            videoMinutes = 0
+            videoCustomMin = ""
+            videoCustomSec = ""
+        } else if (sec == 0 && m in VIDEO_DURATION_MINUTES) {
+            videoMinutes = m
+            videoCustomMin = ""
+            videoCustomSec = ""
+        } else {
+            videoCustomMin = m.toString()
+            videoCustomSec = sec.toString()
+        }
+    }
+
     fun applyVideoPreset(p: VideoPreset) {
+        videoProfileTitle = p.title
         if (p.seconds <= 0) {
             videoMinutes = 0
             videoCustomMin = ""
@@ -490,7 +564,7 @@ fun RecorderScreen(modifier: Modifier = Modifier) {
             videoCustomSec = (p.seconds % 60).toString()
         }
         videoResolutionName = p.resolution.name
-        videoFps = if (p.fps in videoFpsOptions) p.fps else videoFpsOptions.filter { it <= p.fps }.maxOrNull() ?: 30
+        videoFps = supportedVideoFps(p.fps)
         videoQualityName = p.quality.name
         videoCodecName = p.codec.name
         val audio = when {
@@ -505,20 +579,14 @@ fun RecorderScreen(modifier: Modifier = Modifier) {
         videoHideNavBar = p.hideNavBar
     }
 
-    val activeVideoPreset = VideoPresets.all.firstOrNull { p ->
-        !videoCustomInvalid &&
-            p.seconds == (videoCustomSeconds ?: (videoMinutes * 60)) &&
-            p.resolution == videoResolution && p.fps == videoFps && p.quality == videoQuality &&
-            p.codec == videoCodec && p.audio == audioSource && p.orientation == videoOrientation &&
-            p.delay == videoDelay && p.hideStatusBar == videoHideStatusBar && p.hideNavBar == videoHideNavBar
-    }
     var showSettings by rememberSaveable { mutableStateOf(false) }
     var onboarding by rememberSaveable { mutableStateOf(!prefs.getBoolean("onboardingDone", false)) }
     var showHistory by rememberSaveable { mutableStateOf(false) }
     var historyRefresh by remember { mutableIntStateOf(0) }
     var historyGifPath by rememberSaveable { mutableStateOf<String?>(null) }
     var historyVideoPath by rememberSaveable { mutableStateOf<String?>(null) }
-    var formatOpen by rememberSaveable { mutableStateOf(false) }
+    var formatSheet by rememberSaveable { mutableStateOf(false) }
+    var profilePicker by rememberSaveable { mutableStateOf(false) }
     var audioOpen by rememberSaveable { mutableStateOf(false) }
     var recordingOpen by rememberSaveable { mutableStateOf(false) }
     var durationDialog by rememberSaveable { mutableStateOf(false) }
@@ -531,7 +599,8 @@ fun RecorderScreen(modifier: Modifier = Modifier) {
         if (onboarding || busy) return@LaunchedEffect
         showSettings = false
         showHistory = false
-        showPresets = false
+        formatSheet = false
+        profilePicker = false
         if (!videoMode && batchMode && files.isNotEmpty()) {
             if (!canAddMore) {
                 message = "El conjunto está lleno. Guárdalo o envíalo para empezar otro."
@@ -610,25 +679,11 @@ fun RecorderScreen(modifier: Modifier = Modifier) {
         return
     }
 
-    if (showPresets && !busy) {
-        BackHandler { showPresets = false }
-        CompositionLocalProvider(LocalDxAccent provides accent) {
-            ProfilesScreen(
-                video = videoMode,
-                activeTitle = if (videoMode) activeVideoPreset?.title else activePreset?.title,
-                onSelect = { index ->
-                    if (videoMode) applyVideoPreset(VideoPresets.all[index]) else applyPreset(RecordingPresets.all[index])
-                    showPresets = false
-                },
-                onClose = { showPresets = false },
-            )
-        }
-        return
-    }
-
     val batchPending = !videoMode && batchMode && files.isNotEmpty() && !busy
     val recordEnabled = !busy && !batchPending &&
         (if (videoMode) !videoCustomInvalid else customText.isBlank() || customSeconds != null)
+
+    val homeScroll = rememberScrollState()
 
     CompositionLocalProvider(LocalDxAccent provides accent) {
         Scaffold(
@@ -678,7 +733,7 @@ fun RecorderScreen(modifier: Modifier = Modifier) {
                 Modifier
                     .fillMaxSize()
                     .padding(padding)
-                    .verticalScroll(rememberScrollState())
+                    .verticalScroll(homeScroll)
                     .padding(top = 8.dp, bottom = 18.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
@@ -701,106 +756,77 @@ fun RecorderScreen(modifier: Modifier = Modifier) {
                 )
 
                 if (videoMode) {
-                    VideoDurationCard(
-                        minutes = videoMinutes,
-                        customSeconds = videoCustomSeconds,
-                        customBlank = videoCustomBlank,
-                        onPick = {
-                            videoMinutes = it
-                            videoCustomMin = ""
-                            videoCustomSec = ""
-                        },
-                        onCustom = { durationDialog = true },
+                    val total = videoCustomSeconds ?: (videoMinutes * 60)
+                    val (valueText, unitText) = videoDurationParts(total)
+                    DurationStepper(
+                        value = valueText,
+                        unit = unitText,
+                        range = "Hasta ${MAX_VIDEO_SECONDS / 3600} h",
+                        canDecrease = total > VIDEO_LADDER.first(),
+                        canIncrease = total in 1 until VIDEO_LADDER.last(),
+                        onDecrease = { VIDEO_LADDER.lastOrNull { it < total }?.let { setVideoSeconds(it) } },
+                        onIncrease = { VIDEO_LADDER.firstOrNull { it > total }?.let { setVideoSeconds(it) } },
+                        onEdit = { durationDialog = true },
+                        enabled = !busy,
                         modifier = side,
+                        unlimited = total <= 0,
+                        onUnlimitedChange = { on -> setVideoSeconds(if (on) 0 else lastVideoSeconds) },
                     )
                 } else {
-                    GifDurationCard(
-                        seconds = seconds,
-                        customSeconds = customSeconds,
-                        customBlank = customText.isBlank(),
-                        onPick = {
-                            seconds = it
-                            customText = ""
-                        },
-                        onCustom = { durationDialog = true },
+                    val current = effectiveSeconds
+                    DurationStepper(
+                        value = "$current",
+                        unit = "s",
+                        range = "De 1 a $MAX_SECONDS s",
+                        canDecrease = current > GIF_LADDER.first(),
+                        canIncrease = current < GIF_LADDER.last(),
+                        onDecrease = { GIF_LADDER.lastOrNull { it < current }?.let { setGifSeconds(it) } },
+                        onIncrease = { GIF_LADDER.firstOrNull { it > current }?.let { setGifSeconds(it) } },
+                        onEdit = { durationDialog = true },
+                        enabled = !busy,
                         modifier = side,
                     )
                 }
-
-                ProfileCarousel(
-                    items = if (videoMode) VideoProfileItems else GifProfileItems,
-                    activeTitle = if (videoMode) activeVideoPreset?.title else activePreset?.title,
-                    onSelect = { index ->
-                        if (videoMode) applyVideoPreset(VideoPresets.all[index]) else applyPreset(RecordingPresets.all[index])
-                    },
-                    onSeeAll = { showPresets = true },
-                    enabled = !busy,
-                )
 
                 if (videoMode) {
                     val shortSide = if (videoResolution.shortSide <= 0) displayInfo.shortSide else minOf(videoResolution.shortSide, displayInfo.shortSide)
                     val longSide = (shortSide.toLong() * displayInfo.longSide / displayInfo.shortSide.coerceAtLeast(1)).toInt()
                     val mbPerMinute = VideoRecorder.estimateMbPerMinute(shortSide, longSide, videoFps, videoQuality, videoCodec == VideoCodecChoice.AUTO)
                     val codecShort = if (videoCodec == VideoCodecChoice.AUTO) "H.265" else "H.264"
-                    DxGroup(
-                        icon = remember(accent.main, accent.soft) { DxGlyphs.videoFormat(accent.main, accent.soft) },
-                        title = "Formato del video",
+                    ProfileSection(
+                        item = VideoProfileItems.firstOrNull { it.title == videoBase.title } ?: VideoProfileItems.first(),
+                        adjusted = videoAdjusted,
+                        resultLabel = "Así queda el video",
                         summary = "${videoResolution.label} · $videoFps fps · ${videoQuality.label} · $codecShort · $mbPerMinute MB/min",
-                        expanded = formatOpen,
-                        onToggle = { formatOpen = !formatOpen },
+                        onChange = { profilePicker = true },
+                        onAdjust = { formatSheet = true },
+                        enabled = !busy,
                         modifier = side,
-                    ) {
-                        DxField("Resolución") {
-                            DxSegmented(VideoResolution.entries, videoResolution, { it.label }, { videoResolutionName = it.name })
-                        }
-                        DxField("Fluidez", hint = "según la frecuencia de tu pantalla") {
-                            DxSegmented(videoFpsOptions, videoFps, { "$it" }, { videoFps = it })
-                        }
-                        DxField("Calidad", description = videoQuality.description) {
-                            DxSegmented(VideoQuality.entries, videoQuality, { it.label }, { videoQualityName = it.name })
-                        }
-                        DxField("Códec", description = videoCodec.description) {
-                            DxSegmented(VideoCodecChoice.entries, videoCodec, { it.label }, { videoCodecName = it.name })
-                        }
-                        DxField("Orientación", description = videoOrientation.description) {
-                            DxSegmented(GifOrientation.entries, videoOrientation, { it.label }, { videoOrientationName = it.name })
-                        }
-                        WeightRow("$mbPerMinute MB por minuto")
-                    }
+                    )
                     DxGroup(
-                        icon = remember(accent.main) { DxGlyphs.audio(accent.main) },
+                        icon = remember(audioSource, accent.main) { DxGlyphs.audio(audioSource, accent.main, accent.soft) },
                         title = "Audio",
                         summary = audioSource.label,
                         expanded = audioOpen,
                         onToggle = { audioOpen = !audioOpen },
                         modifier = side,
+                        scrollState = homeScroll,
                     ) {
                         DxField("Fuente", description = audioSource.description) {
                             DxSegmented(audioOptions, audioSource, { audioShortLabel(it) }, { audioSourceName = it.name })
                         }
                     }
                 } else {
-                    DxGroup(
-                        icon = remember(accent.main, accent.soft) { DxGlyphs.gifFormat(accent.main, accent.soft) },
-                        title = "Formato del GIF",
+                    ProfileSection(
+                        item = GifProfileItems.firstOrNull { it.title == gifBase.title } ?: GifProfileItems.first(),
+                        adjusted = gifAdjusted,
+                        resultLabel = "Así queda el GIF",
                         summary = "$fps fps · ${widthLabel(width)} · ${quality.label} · ${orientation.label}",
-                        expanded = formatOpen,
-                        onToggle = { formatOpen = !formatOpen },
+                        onChange = { profilePicker = true },
+                        onAdjust = { formatSheet = true },
+                        enabled = !busy,
                         modifier = side,
-                    ) {
-                        DxField("Fluidez", hint = "cuadros por segundo") {
-                            DxSegmented(listOf(10, 15, 20, 25, 30), fps, { "$it" }, { fps = it })
-                        }
-                        DxField("Ancho", hint = "en horizontal se aplica al alto") {
-                            DxSegmented(listOf(360, 480, 720, 1080, 0), width, { if (it == 0) "Original" else "$it" }, { width = it })
-                        }
-                        DxField("Calidad", description = quality.description) {
-                            DxSegmented(GifQuality.entries, quality, { it.label }, { qualityName = it.name })
-                        }
-                        DxField("Orientación", description = orientation.description) {
-                            DxSegmented(GifOrientation.entries, orientation, { it.label }, { orientationName = it.name })
-                        }
-                    }
+                    )
                 }
 
                 DxGroup(
@@ -810,6 +836,7 @@ fun RecorderScreen(modifier: Modifier = Modifier) {
                     expanded = recordingOpen,
                     onToggle = { recordingOpen = !recordingOpen },
                     modifier = side,
+                    scrollState = homeScroll,
                 ) {
                     DxField("Cuenta regresiva") {
                         DxSegmented(listOf(0, 3, 5), activeDelay, { if (it == 0) "Sin cuenta" else "$it s" }, { if (videoMode) videoDelay = it else delay = it })
@@ -846,7 +873,7 @@ fun RecorderScreen(modifier: Modifier = Modifier) {
                                 .padding(horizontal = 14.dp, vertical = 12.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            DxIconTile(remember(accent.main, accent.soft) { DxGlyphs.batch(accent.main, accent.soft) })
+                            DxIconTile(remember(accent.main, accent.soft) { DxGlyphs.batch(accent.main, accent.soft) }, size = 54.dp, iconSize = 38.dp)
                             Spacer(Modifier.width(12.dp))
                             Column(Modifier.weight(1f)) {
                                 Text("Modo conjunto", style = DxType.title, color = DxColors.Ink)
@@ -904,6 +931,84 @@ fun RecorderScreen(modifier: Modifier = Modifier) {
             }
         }
 
+        if (profilePicker && !busy) {
+            ProfilePickerSheet(
+                video = videoMode,
+                selectedTitle = if (videoMode) videoBase.title else gifBase.title,
+                onSelect = { index ->
+                    if (videoMode) applyVideoPreset(VideoPresets.all[index]) else applyPreset(RecordingPresets.all[index])
+                    profilePicker = false
+                },
+                onDismiss = { profilePicker = false },
+            )
+        }
+
+        if (formatSheet && !busy) {
+            if (videoMode) {
+                val shortSide = if (videoResolution.shortSide <= 0) displayInfo.shortSide else minOf(videoResolution.shortSide, displayInfo.shortSide)
+                val longSide = (shortSide.toLong() * displayInfo.longSide / displayInfo.shortSide.coerceAtLeast(1)).toInt()
+                val mbPerMinute = VideoRecorder.estimateMbPerMinute(shortSide, longSide, videoFps, videoQuality, videoCodec == VideoCodecChoice.AUTO)
+                val baseFps = supportedVideoFps(videoBase.fps)
+                FormatSheet(
+                    video = true,
+                    item = VideoProfileItems.firstOrNull { it.title == videoBase.title } ?: VideoProfileItems.first(),
+                    adjusted = videoAdjusted,
+                    onReset = { resetVideoFormat() },
+                    onDismiss = { formatSheet = false },
+                ) {
+                    DxField("Resolución", tag = if (videoResolution != videoBase.resolution) "Perfil: ${videoBase.resolution.label}" else null) {
+                        DxSegmented(VideoResolution.entries, videoResolution, { it.label }, { videoResolutionName = it.name })
+                    }
+                    DxField(
+                        "Fluidez",
+                        hint = if (videoFps != baseFps) null else "según la frecuencia de tu pantalla",
+                        tag = if (videoFps != baseFps) "Perfil: $baseFps fps" else null,
+                    ) {
+                        DxSegmented(videoFpsOptions, videoFps, { "$it" }, { videoFps = it })
+                    }
+                    DxField("Calidad", description = videoQuality.description, tag = if (videoQuality != videoBase.quality) "Perfil: ${videoBase.quality.label}" else null) {
+                        DxSegmented(VideoQuality.entries, videoQuality, { it.label }, { videoQualityName = it.name })
+                    }
+                    DxField("Códec", description = videoCodec.description, tag = if (videoCodec != videoBase.codec) "Perfil: ${videoBase.codec.label}" else null) {
+                        DxSegmented(VideoCodecChoice.entries, videoCodec, { it.label }, { videoCodecName = it.name })
+                    }
+                    DxField("Orientación", description = videoOrientation.description, tag = if (videoOrientation != videoBase.orientation) "Perfil: ${videoBase.orientation.label}" else null) {
+                        DxSegmented(GifOrientation.entries, videoOrientation, { it.label }, { videoOrientationName = it.name })
+                    }
+                    WeightRow("$mbPerMinute MB por minuto")
+                }
+            } else {
+                FormatSheet(
+                    video = false,
+                    item = GifProfileItems.firstOrNull { it.title == gifBase.title } ?: GifProfileItems.first(),
+                    adjusted = gifAdjusted,
+                    onReset = { resetGifFormat() },
+                    onDismiss = { formatSheet = false },
+                ) {
+                    DxField(
+                        "Fluidez",
+                        hint = if (fps != gifBase.fps) null else "cuadros por segundo",
+                        tag = if (fps != gifBase.fps) "Perfil: ${gifBase.fps} fps" else null,
+                    ) {
+                        DxSegmented(listOf(10, 15, 20, 25, 30), fps, { "$it" }, { fps = it })
+                    }
+                    DxField(
+                        "Ancho",
+                        hint = if (width != gifBase.width) null else "en horizontal se aplica al alto",
+                        tag = if (width != gifBase.width) "Perfil: ${widthLabel(gifBase.width)}" else null,
+                    ) {
+                        DxSegmented(listOf(360, 480, 720, 1080, 0), width, { if (it == 0) "Original" else "$it" }, { width = it })
+                    }
+                    DxField("Calidad", description = quality.description, tag = if (quality != gifBase.quality) "Perfil: ${gifBase.quality.label}" else null) {
+                        DxSegmented(GifQuality.entries, quality, { it.label }, { qualityName = it.name })
+                    }
+                    DxField("Orientación", description = orientation.description, tag = if (orientation != gifBase.orientation) "Perfil: ${gifBase.orientation.label}" else null) {
+                        DxSegmented(GifOrientation.entries, orientation, { it.label }, { orientationName = it.name })
+                    }
+                }
+            }
+        }
+
         if (durationDialog) {
             if (videoMode) {
                 DurationSheet(
@@ -912,16 +1017,7 @@ fun RecorderScreen(modifier: Modifier = Modifier) {
                     maxSeconds = MAX_VIDEO_SECONDS,
                     onDismiss = { durationDialog = false },
                     onConfirm = { total ->
-                        val m = total / 60
-                        val s = total % 60
-                        if (s == 0 && m > 0 && m in VIDEO_DURATION_MINUTES) {
-                            videoMinutes = m
-                            videoCustomMin = ""
-                            videoCustomSec = ""
-                        } else {
-                            videoCustomMin = m.toString()
-                            videoCustomSec = s.toString()
-                        }
+                        setVideoSeconds(total)
                         durationDialog = false
                     },
                 )
@@ -932,12 +1028,7 @@ fun RecorderScreen(modifier: Modifier = Modifier) {
                     maxSeconds = MAX_SECONDS,
                     onDismiss = { durationDialog = false },
                     onConfirm = { value ->
-                        if (value in DURATION_OPTIONS) {
-                            seconds = value
-                            customText = ""
-                        } else {
-                            customText = value.toString()
-                        }
+                        setGifSeconds(value)
                         durationDialog = false
                     },
                 )
@@ -980,7 +1071,7 @@ fun RecorderScreen(modifier: Modifier = Modifier) {
         )
     }
 
-    UpdateHost(enabled = !busy && !durationDialog && videoPreviewPath == null && !(previewOpen && files.isNotEmpty()))
+    UpdateHost(enabled = !busy && !durationDialog && !formatSheet && !profilePicker && videoPreviewPath == null && !(previewOpen && files.isNotEmpty()))
 }
 
 @Composable
@@ -990,87 +1081,6 @@ private fun HomeHeader(onHistory: () -> Unit, onSettings: () -> Unit, modifier: 
         DxIconButton(remember { DxUiIcons.history(DxColors.Ink) }, "Historial", onHistory)
         Spacer(Modifier.width(8.dp))
         DxIconButton(remember { DxUiIcons.settings(DxColors.Ink) }, "Ajustes", onSettings)
-    }
-}
-
-@Composable
-private fun DurationHeader(range: String) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text("Duración máxima", style = DxType.title, color = DxColors.Ink, modifier = Modifier.weight(1f))
-        Text(range, style = DxType.sub, color = DxColors.Muted)
-    }
-}
-
-@Composable
-private fun GifDurationCard(
-    seconds: Int,
-    customSeconds: Int?,
-    customBlank: Boolean,
-    onPick: (Int) -> Unit,
-    onCustom: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    DxCard(modifier.fillMaxWidth()) {
-        Column(Modifier.padding(14.dp)) {
-            DurationHeader("De 1 a $MAX_SECONDS s")
-            Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                DURATION_OPTIONS.forEach { option ->
-                    DxChip("$option s", customBlank && seconds == option, { onPick(option) }, Modifier.weight(1f))
-                }
-                DxChip(
-                    text = customSeconds?.let { "$it s" } ?: "Otra",
-                    selected = customSeconds != null,
-                    onClick = onCustom,
-                    modifier = Modifier.weight(1.45f),
-                    icon = { DxUiIcons.pencil(it) },
-                    emphasis = true,
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun VideoDurationCard(
-    minutes: Int,
-    customSeconds: Int?,
-    customBlank: Boolean,
-    onPick: (Int) -> Unit,
-    onCustom: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    @Composable
-    fun minuteChip(value: Int, chipModifier: Modifier) {
-        DxChip(
-            text = if (value == 0) "Sin límite" else "$value min",
-            selected = customBlank && minutes == value,
-            onClick = { onPick(value) },
-            modifier = chipModifier,
-        )
-    }
-    DxCard(modifier.fillMaxWidth()) {
-        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            DurationHeader("Hasta ${MAX_VIDEO_SECONDS / 3600} h")
-            Spacer(Modifier.size(6.dp))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                minuteChip(0, Modifier.weight(2.04f))
-                minuteChip(1, Modifier.weight(1f))
-                minuteChip(3, Modifier.weight(1f))
-            }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                minuteChip(5, Modifier.weight(1f))
-                minuteChip(10, Modifier.weight(1f))
-                minuteChip(30, Modifier.weight(1f))
-                DxChip(
-                    text = customSeconds?.let { clockText(it * 1000L) } ?: "Otra",
-                    selected = customSeconds != null,
-                    onClick = onCustom,
-                    modifier = Modifier.weight(1f),
-                    icon = { DxUiIcons.pencil(it) },
-                    emphasis = true,
-                )
-            }
-        }
     }
 }
 

@@ -134,15 +134,6 @@ fun SettingsScreen(
     }
 }
 
-private fun tileIcon() = dxIcon("quick_tile") {
-    rect(3.5f, 4.5f, 21f, 19f, 5f, stroke = DxColors.Ink)
-    rect(7f, 8.5f, 6f, 4f, 2f, fill = DxColors.GreenSoft)
-    rect(15f, 8.5f, 6f, 4f, 2f, fill = DxColors.GreenSoft)
-    rect(7f, 15f, 6f, 4f, 2f, fill = DxColors.GreenSoft)
-    rect(15f, 15f, 6f, 4f, 2f, fill = DxColors.Green)
-    circle(18f, 17f, 1.1f, fill = Color.White)
-}
-
 @Composable
 private fun QuickTileCard() {
     val context = LocalContext.current
@@ -165,7 +156,7 @@ private fun QuickTileCard() {
                     .padding(horizontal = 14.dp, vertical = 13.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                DxIconTile(remember { tileIcon() }, color = GreenAccent.tint)
+                DxIconTile(remember { DxGlyphs.quickTile(DxColors.Green) }, color = GreenAccent.tint)
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
                     Text("Botón en Ajustes rápidos", style = DxType.labelBold, color = DxColors.Ink)
