@@ -183,7 +183,7 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-private data class GifSnapshot(val files: List<File>, val totalBytes: Long, val lastBytes: Long, val lastVideo: File?)
+private data class GifSnapshot(val files: List<File>, val totalBytes: Long, val lastVideo: File?)
 
 private const val SETTINGS_PREFS = "darmixrec_settings"
 
@@ -365,7 +365,7 @@ fun RecorderScreen(modifier: Modifier = Modifier) {
     var refresh by remember { mutableIntStateOf(0) }
     var message by remember { mutableStateOf<String?>(null) }
     var messageAction by remember { mutableStateOf<NoticeAction?>(null) }
-    var snapshot by remember { mutableStateOf(GifSnapshot(emptyList(), 0L, 0L, null)) }
+    var snapshot by remember { mutableStateOf(GifSnapshot(emptyList(), 0L, null)) }
     var previewOpen by rememberSaveable { mutableStateOf(false) }
     var videoPreviewPath by rememberSaveable { mutableStateOf<String?>(null) }
     var videoNote by rememberSaveable { mutableStateOf<String?>(null) }
@@ -387,7 +387,7 @@ fun RecorderScreen(modifier: Modifier = Modifier) {
     LaunchedEffect(filesKey, refresh, batchMode) {
         snapshot = withContext(Dispatchers.IO) {
             val files = GifExport.tempGifs(context)
-            GifSnapshot(files, files.sumOf { it.length() }, files.lastOrNull()?.length() ?: 0L, GifExport.latestVideo(context))
+            GifSnapshot(files, files.sumOf { it.length() }, GifExport.latestVideo(context))
         }
         val current = recState
         if (current is RecState.Done && current.path != lastPresented) {

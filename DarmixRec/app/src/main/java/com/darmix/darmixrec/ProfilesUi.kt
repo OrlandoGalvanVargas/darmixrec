@@ -1,7 +1,6 @@
 package com.darmix.darmixrec
 
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.LocalOverscrollFactory
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -24,7 +23,6 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -47,41 +45,11 @@ import kotlinx.coroutines.launch
 @Immutable
 data class ProfileItem(val title: String, val brief: String, val iconKey: String)
 
-private val GifProfileVisuals = mapOf(
-    "Equilibrado" to ("eq" to "Sirve para casi todo"),
-    "Paso a paso" to ("steps" to "Explicar cómo se hace algo en una app"),
-    "Momento corto" to ("loop" to "Una animación o reacción de segundos"),
-    "Reportar un problema" to ("bug" to "Enviar un fallo a soporte o a alguien"),
-    "Recorrer una página" to ("scrollpage" to "Chats, redes y textos largos"),
-    "Juego o video horizontal" to ("landscape" to "Pantalla acostada, mucho movimiento"),
-    "Ligero para enviar" to ("send" to "El menor peso posible para chats"),
-    "Para web o presentación" to ("web" to "Carga rápida en una página o diapositiva"),
-)
+val GifProfileItems: List<ProfileItem> = RecordingPresets.all.map { ProfileItem(it.title, it.brief, it.icon) }
 
-private val VideoProfileVisuals = mapOf(
-    "Predeterminado" to ("pred" to "Nítido y fluido con peso moderado"),
-    "Gameplay para YouTube" to ("youtube" to "Partidas completas con sonido del juego"),
-    "Gameplay con comentarios" to ("commentary" to "Juego y tu voz en una pista"),
-    "Tutorial de app" to ("tutorial" to "Paso a paso con tu voz"),
-    "Clip para redes" to ("social" to "TikTok, Reels o Shorts"),
-    "Enviar por WhatsApp" to ("chat" to "Ligero y rápido de enviar"),
-    "Reporte de error" to ("error" to "Un fallo explicado con tu voz"),
-    "Grabación larga" to ("long" to "Clases o sesiones de horas"),
-    "Máxima calidad" to ("max" to "Resolución real de tu pantalla"),
-)
+val VideoProfileItems: List<ProfileItem> = VideoPresets.all.map { ProfileItem(it.title, it.brief, it.icon) }
 
-val GifProfileItems: List<ProfileItem> = RecordingPresets.all.map { p ->
-    val visual = GifProfileVisuals[p.title]
-    ProfileItem(p.title, visual?.second ?: p.useCase, visual?.first ?: "eq")
-}
-
-val VideoProfileItems: List<ProfileItem> = VideoPresets.all.map { p ->
-    val visual = VideoProfileVisuals[p.title]
-    ProfileItem(p.title, visual?.second ?: p.useCase, visual?.first ?: "pred")
-}
-
-internal fun profileGlyph(key: String, accent: Color, soft: Color): ImageVector =
-    useCaseIcon(key, accent, soft) ?: profileIcon(key, iconPalette(accent, soft, false))
+internal fun profileGlyph(key: String, accent: Color, soft: Color): ImageVector = useCaseIcon(key, accent, soft)
 
 @Composable
 fun DurationStepper(
@@ -278,7 +246,6 @@ fun ProfilePickerSheet(
         sheetGesturesEnabled = false,
         dragHandle = null,
     ) {
-        CompositionLocalProvider(LocalOverscrollFactory provides null) {
         Column(
             Modifier
                 .fillMaxWidth()
@@ -323,7 +290,6 @@ fun ProfilePickerSheet(
                 }
             }
         }
-        }
     }
 }
 
@@ -349,7 +315,6 @@ fun FormatSheet(
         sheetGesturesEnabled = false,
         dragHandle = null,
     ) {
-        CompositionLocalProvider(LocalOverscrollFactory provides null) {
         Column(
             Modifier
                 .fillMaxWidth()
@@ -385,7 +350,6 @@ fun FormatSheet(
                     modifier = Modifier.weight(1.4f),
                 )
             }
-        }
         }
     }
 }

@@ -48,7 +48,6 @@ object DxType {
     val labelBold = TextStyle(fontFamily = Familjen, fontWeight = FontWeight.Bold, fontSize = 14.5.sp, lineHeight = 18.sp)
     val body = TextStyle(fontFamily = Familjen, fontWeight = FontWeight.Normal, fontSize = 14.5.sp, lineHeight = 21.sp)
     val sub = TextStyle(fontFamily = Familjen, fontWeight = FontWeight.Normal, fontSize = 12.5.sp, lineHeight = 17.sp)
-    val chip = TextStyle(fontFamily = Familjen, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, fontFeatureSettings = TABULAR)
     val segment = TextStyle(fontFamily = Familjen, fontWeight = FontWeight.SemiBold, fontSize = 13.5.sp, fontFeatureSettings = TABULAR)
     val button = TextStyle(fontFamily = Familjen, fontWeight = FontWeight.Bold, fontSize = 16.5.sp)
     val buttonSmall = TextStyle(fontFamily = Familjen, fontWeight = FontWeight.Bold, fontSize = 13.5.sp)

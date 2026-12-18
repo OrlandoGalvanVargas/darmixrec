@@ -2,8 +2,8 @@ package com.darmix.darmixrec
 
 data class RecordingPreset(
     val title: String,
-    val useCase: String,
-    val tip: String,
+    val brief: String,
+    val icon: String,
     val seconds: Int,
     val fps: Int,
     val width: Int,
@@ -12,26 +12,13 @@ data class RecordingPreset(
     val hideStatusBar: Boolean,
     val hideNavBar: Boolean,
     val orientation: GifOrientation = GifOrientation.AUTO,
-) {
-    val summary: String
-        get() {
-            val widthLabel = if (width == 0) "Original" else "$width px"
-            val bars = when {
-                hideStatusBar && hideNavBar -> "sin barras"
-                hideStatusBar -> "sin barra de estado"
-                hideNavBar -> "sin barra de navegación"
-                else -> "con barras"
-            }
-            val orientationLabel = if (orientation == GifOrientation.AUTO) "" else " · ${orientation.label.lowercase()}"
-            return "$seconds s · $fps fps · $widthLabel · ${quality.label} · cuenta de $delay s · $bars$orientationLabel"
-        }
-}
+)
 
 object RecordingPresets {
     val default = RecordingPreset(
         title = "Equilibrado",
-        useCase = "Configuración general que sirve para casi cualquier grabación.",
-        tip = "Punto de partida para ajustar cualquier otro caso.",
+        brief = "Sirve para casi todo",
+        icon = "eq",
         seconds = 10,
         fps = 20,
         width = 720,
@@ -45,8 +32,8 @@ object RecordingPresets {
         default,
         RecordingPreset(
             title = "Paso a paso",
-            useCase = "Recorridos completos dentro de una app: registro, compra o configuración.",
-            tip = "La cuenta de 5 s da tiempo de llegar a la primera pantalla.",
+            brief = "Explicar cómo se hace algo en una app",
+            icon = "steps",
             seconds = 20,
             fps = 15,
             width = 720,
@@ -57,8 +44,8 @@ object RecordingPresets {
         ),
         RecordingPreset(
             title = "Momento corto",
-            useCase = "Una animación, una reacción o una función que dura pocos segundos.",
-            tip = "Haz la acción una sola vez y deja que la grabación termine sola.",
+            brief = "Una animación o reacción de segundos",
+            icon = "loop",
             seconds = 5,
             fps = 30,
             width = 720,
@@ -69,8 +56,8 @@ object RecordingPresets {
         ),
         RecordingPreset(
             title = "Reportar un problema",
-            useCase = "Mostrar un fallo a soporte o a otra persona por chat.",
-            tip = "La barra de navegación queda visible para que se vea qué botón tocaste.",
+            brief = "Enviar un fallo a soporte o a alguien",
+            icon = "bug",
             seconds = 15,
             fps = 10,
             width = 480,
@@ -81,8 +68,8 @@ object RecordingPresets {
         ),
         RecordingPreset(
             title = "Recorrer una página",
-            useCase = "Chats, redes sociales, listas o textos largos.",
-            tip = "Desplázate despacio y con ritmo constante: el desplazamiento rápido pesa mucho más.",
+            brief = "Chats, redes y textos largos",
+            icon = "scrollpage",
             seconds = 10,
             fps = 15,
             width = 720,
@@ -93,8 +80,8 @@ object RecordingPresets {
         ),
         RecordingPreset(
             title = "Juego o video horizontal",
-            useCase = "Juegos y videos a pantalla completa con el teléfono acostado.",
-            tip = "Durante la cuenta de 5 s abre el juego o gira el video.",
+            brief = "Pantalla acostada, mucho movimiento",
+            icon = "landscape",
             seconds = 8,
             fps = 20,
             width = 480,
@@ -106,8 +93,8 @@ object RecordingPresets {
         ),
         RecordingPreset(
             title = "Ligero para enviar",
-            useCase = "El menor peso posible para mandarlo rápido por chat.",
-            tip = "Ideal para conexiones lentas o cuando el detalle fino no importa.",
+            brief = "El menor peso posible para chats",
+            icon = "send",
             seconds = 10,
             fps = 15,
             width = 360,
@@ -118,8 +105,8 @@ object RecordingPresets {
         ),
         RecordingPreset(
             title = "Para web o presentación",
-            useCase = "Una página, un portafolio o una diapositiva donde debe cargar rápido.",
-            tip = "Si la acción dura menos, ajusta la duración a la acción más un segundo.",
+            brief = "Carga rápida en una página o diapositiva",
+            icon = "web",
             seconds = 8,
             fps = 20,
             width = 480,

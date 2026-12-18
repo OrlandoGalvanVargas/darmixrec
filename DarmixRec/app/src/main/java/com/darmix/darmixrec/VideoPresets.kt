@@ -2,8 +2,8 @@ package com.darmix.darmixrec
 
 data class VideoPreset(
     val title: String,
-    val useCase: String,
-    val tip: String,
+    val brief: String,
+    val icon: String,
     val seconds: Int,
     val resolution: VideoResolution,
     val fps: Int,
@@ -14,27 +14,13 @@ data class VideoPreset(
     val delay: Int,
     val hideStatusBar: Boolean,
     val hideNavBar: Boolean,
-) {
-    val summary: String
-        get() {
-            val duration = if (seconds <= 0) "sin límite" else clockText(seconds * 1000L)
-            val bars = when {
-                hideStatusBar && hideNavBar -> "sin barras"
-                hideStatusBar -> "sin barra de estado"
-                hideNavBar -> "sin barra de navegación"
-                else -> "con barras"
-            }
-            val orientationLabel = if (orientation == GifOrientation.AUTO) "" else " · ${orientation.label.lowercase()}"
-            return "$duration · ${resolution.label} · $fps fps · ${quality.label} · ${codec.label} · " +
-                "${audio.label.lowercase()} · cuenta de $delay s · $bars$orientationLabel"
-        }
-}
+)
 
 object VideoPresets {
     val default = VideoPreset(
         title = "Predeterminado",
-        useCase = "Configuración general: buena nitidez y fluidez con un peso moderado.",
-        tip = "Punto de partida para ajustar cualquier otro caso.",
+        brief = "Nítido y fluido con peso moderado",
+        icon = "pred",
         seconds = 0,
         resolution = VideoResolution.P1080,
         fps = 60,
@@ -51,8 +37,8 @@ object VideoPresets {
         default,
         VideoPreset(
             title = "Gameplay para YouTube",
-            useCase = "Partidas completas con el sonido del juego, listas para subir y editar.",
-            tip = "Durante la cuenta de 5 s abre el juego. Detén la grabación desde la burbuja o la notificación.",
+            brief = "Partidas completas con sonido del juego",
+            icon = "youtube",
             seconds = 0,
             resolution = VideoResolution.P1080,
             fps = 60,
@@ -66,8 +52,8 @@ object VideoPresets {
         ),
         VideoPreset(
             title = "Gameplay con comentarios",
-            useCase = "Partidas narradas: sonido del juego y tu voz en la misma pista.",
-            tip = "Usa audífonos con micrófono para que el sonido del juego no se repita a través del micrófono.",
+            brief = "Juego y tu voz en una pista",
+            icon = "commentary",
             seconds = 0,
             resolution = VideoResolution.P1080,
             fps = 60,
@@ -81,8 +67,8 @@ object VideoPresets {
         ),
         VideoPreset(
             title = "Tutorial de app",
-            useCase = "Explicar cómo se usa una app paso a paso, con tu voz.",
-            tip = "Ensaya el recorrido antes de grabar y habla cerca del micrófono.",
+            brief = "Paso a paso con tu voz",
+            icon = "tutorial",
             seconds = 0,
             resolution = VideoResolution.P1080,
             fps = 30,
@@ -96,8 +82,8 @@ object VideoPresets {
         ),
         VideoPreset(
             title = "Clip para redes",
-            useCase = "Videos verticales cortos para TikTok, Reels o Shorts.",
-            tip = "H.264 se sube sin problemas a cualquier red social. Ajusta la duración si tu clip es más largo.",
+            brief = "TikTok, Reels o Shorts",
+            icon = "social",
             seconds = 60,
             resolution = VideoResolution.P1080,
             fps = 30,
@@ -111,8 +97,8 @@ object VideoPresets {
         ),
         VideoPreset(
             title = "Enviar por WhatsApp",
-            useCase = "Videos ligeros que llegan rápido y se reproducen en cualquier teléfono.",
-            tip = "WhatsApp vuelve a comprimir los videos; si necesitas la calidad original, envíalo en .zip.",
+            brief = "Ligero y rápido de enviar",
+            icon = "chat",
             seconds = 120,
             resolution = VideoResolution.P720,
             fps = 30,
@@ -126,8 +112,8 @@ object VideoPresets {
         ),
         VideoPreset(
             title = "Reporte de error",
-            useCase = "Mostrar un fallo a un equipo o en un issue, explicándolo con tu voz.",
-            tip = "La barra de navegación queda visible para que se vea qué botón tocaste.",
+            brief = "Un fallo explicado con tu voz",
+            icon = "error",
             seconds = 0,
             resolution = VideoResolution.P720,
             fps = 30,
@@ -141,8 +127,8 @@ object VideoPresets {
         ),
         VideoPreset(
             title = "Grabación larga",
-            useCase = "Sesiones de una hora o más, como clases o transmisiones, cuidando el espacio.",
-            tip = "Revisa el espacio libre antes de empezar: la grabación se detiene sola si se acaba.",
+            brief = "Clases o sesiones de horas",
+            icon = "long",
             seconds = 0,
             resolution = VideoResolution.P720,
             fps = 30,
@@ -156,8 +142,8 @@ object VideoPresets {
         ),
         VideoPreset(
             title = "Máxima calidad",
-            useCase = "La imagen más nítida posible, a la resolución real de tu pantalla.",
-            tip = "Es el modo más pesado; úsalo para clips cortos o cuando vayas a editar el video.",
+            brief = "Resolución real de tu pantalla",
+            icon = "max",
             seconds = 0,
             resolution = VideoResolution.ORIGINAL,
             fps = 60,

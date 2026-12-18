@@ -248,58 +248,6 @@ fun <T> DxSegmented(
 }
 
 @Composable
-fun DxChip(
-    text: String,
-    selected: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    icon: ((Color) -> ImageVector)? = null,
-    emphasis: Boolean = false,
-    enabled: Boolean = true,
-) {
-    val accent = LocalDxAccent.current
-    val haptic = LocalHapticFeedback.current
-    val bg by animateColorAsState(
-        when {
-            selected -> accent.main
-            emphasis -> accent.tint
-            else -> DxColors.Field
-        },
-        label = "chipBg",
-    )
-    val fg by animateColorAsState(
-        when {
-            selected -> Color.White
-            emphasis -> accent.main
-            else -> DxColors.InkSoft
-        },
-        label = "chipFg",
-    )
-    val shape = RoundedCornerShape(12.dp)
-    Row(
-        modifier
-            .height(40.dp)
-            .then(if (selected) Modifier.shadow(3.dp, shape, ambientColor = accent.main, spotColor = accent.main) else Modifier)
-            .clip(shape)
-            .background(bg)
-            .clickable(enabled = enabled, role = Role.RadioButton) {
-                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                onClick()
-            }
-            .padding(horizontal = 6.dp),
-        horizontalArrangement = Arrangement.Center,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        if (icon != null) {
-            val vector = remember(fg) { icon(fg) }
-            Image(vector, contentDescription = null, modifier = Modifier.size(13.dp))
-            Spacer(Modifier.width(5.dp))
-        }
-        DxAutoText(text, DxType.chip, fg)
-    }
-}
-
-@Composable
 fun DxIconTile(icon: ImageVector, modifier: Modifier = Modifier, size: Dp = 46.dp, iconSize: Dp = 30.dp, color: Color = LocalDxAccent.current.tint) {
     Box(
         modifier.size(size).clip(RoundedCornerShape(size * 0.3f)).background(color),
