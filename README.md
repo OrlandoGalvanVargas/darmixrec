@@ -7,6 +7,7 @@
   <a href="https://github.com/OrlandoGalvanVargas/darmixrec/releases/latest"><b>Descargar APK</b></a>
   &nbsp;·&nbsp; Android 8.0 o superior
   &nbsp;·&nbsp; Sin anuncios ni cuentas
+  &nbsp;·&nbsp; Desarrollador verificado
 </p>
 
 <br />
@@ -96,6 +97,8 @@ Cuando sale una versión nueva, la app muestra qué cambió y la instala sin pas
 1. Descarga `DarmixRec_X.Y.apk` desde [Releases](https://github.com/OrlandoGalvanVargas/darmixrec/releases/latest).
 2. Ábrelo en el teléfono y, si Android lo solicita, autoriza la instalación desde el navegador o el gestor de archivos.
 3. Las siguientes versiones llegan desde la propia app.
+
+**App firmada y registrada.** Cada APK está firmado con la llave del desarrollador, y DarmixRec está registrada en la [verificación de desarrolladores de Android](https://developer.android.com/developer-verification) con esa misma firma. Cuando Google exija este registro para instalar apps fuera de Google Play, DarmixRec se podrá seguir instalando sin advertencias de desarrollador no verificado.
 
 <details>
 <summary><b>Permisos y para qué se usa cada uno</b></summary>
