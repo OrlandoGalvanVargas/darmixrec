@@ -7,7 +7,6 @@
   <a href="https://github.com/OrlandoGalvanVargas/darmixrec/releases/latest"><b>Descargar APK</b></a>
   &nbsp;·&nbsp; Android 8.0 o superior
   &nbsp;·&nbsp; Sin anuncios ni cuentas
-  &nbsp;·&nbsp; Desarrollador verificado
 </p>
 
 <br />
